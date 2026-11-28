@@ -1,0 +1,4 @@
+Contact: mailto:muz.skola@gulbene.edu.lv
+Expires: 2027-11-28T00:00:00.000Z
+Preferred-Languages: lv, en
+Canonical: https://gulbenesms.lv/.well-known/security.txt

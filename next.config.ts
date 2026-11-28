@@ -64,6 +64,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+  // One canonical host: www.gulbenesms.lv → gulbenesms.lv (SITE_URL).
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.gulbenesms.lv' }],
+        destination: 'https://gulbenesms.lv/:path*',
+        permanent: true,
+      },
+    ];
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '25mb',

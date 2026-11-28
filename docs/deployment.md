@@ -137,6 +137,8 @@ Plan with whoever controls `gulbenesms.lv` DNS:
    `www.gulbenesms.lv`, so each deploy creates/keeps the DNS record and
    certificate. Remove any existing apex/`www` A/AAAA/CNAME record first or the
    deploy fails. `env.preview` sets `routes: []` so preview never claims them.
+   `www.gulbenesms.lv` permanently redirects to `gulbenesms.lv` (`redirects()` in
+   `next.config.ts`), so the apex is the only canonical host.
 6. Verify HTTPS, all 8 sections, admin login, an upload, and the legal pages on the
    live domain.
 7. Set up redirects from any old WordPress URLs that have inbound links
@@ -157,6 +159,18 @@ Set once in the Cloudflare dashboard → SSL/TLS → Edge Certificates:
 | Minimum TLS Version  | 1.2                                                |
 | TLS 1.3              | On                                                 |
 | HSTS                 | Sent by the app (`next.config.ts`), 6 months, includeSubDomains, no preload |
+
+`public/.well-known/security.txt` publishes the school's contact for security
+reports. Its `Expires` date must be bumped before it passes (currently 2027-11-28).
+
+## Login rate limiting
+
+Cloudflare dashboard → Security → WAF → Rate limiting rules: one rule matching
+URI Path equals `/admin/pieslegties`, counted per IP → Block. Server Actions post
+to the page URL, so this covers the login form. On the Free plan the period and
+block duration are fixed at 10 s and only the path can be matched (e.g. 5
+requests / 10 s); on Pro+ add `http.request.method eq "POST"` and use 5 requests /
+1 min → block 10 min.
 
 Optional DNS hardening: CAA records limiting issuance to Cloudflare's CAs
 (`pki.goog`, `letsencrypt.org`, `ssl.com`, `digicert.com`).

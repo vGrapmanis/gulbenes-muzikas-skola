@@ -24,3 +24,6 @@ supabase/.branches/
 # build artifacts
 *.tsbuildinfo
 next-env.d.ts
+
+# Seed PDFs for the Dokumenti section — content, uploaded to R2, not code
+dokumenti/
