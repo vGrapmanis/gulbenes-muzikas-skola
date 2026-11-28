@@ -146,7 +146,11 @@ surfaces this distinction inline (see `SasniegumiiManager` and
 
 ## Row Level Security (RLS)
 
-Single-admin model: any authenticated user is the admin. Enable RLS on every table.
+Single-admin model: the admin is the account listed in `public.admins`
+(see migration `20261128000001_restrict_admin.sql`). Every "admin …" policy uses
+`public.is_admin()` — a `security definer` function that checks `auth.uid()`
+against that table. Being merely `authenticated` grants nothing beyond anon
+access. Enable RLS on every table.
 
 ```sql
 -- enable on all content tables
@@ -185,11 +189,12 @@ create policy "anon read album images"
 create policy "public read published documents"
   on documents for select to anon, authenticated using (published);
 
--- ADMIN WRITE: only authenticated users may insert/update/delete.
--- Repeat the three policies below for every content table.
-create policy "admin insert news" on news for insert to authenticated with check (true);
-create policy "admin update news" on news for update to authenticated using (true) with check (true);
-create policy "admin delete news" on news for delete to authenticated using (true);
+-- ADMIN READ/WRITE: only accounts in public.admins (via is_admin()).
+-- Repeat these policies for every content table.
+create policy "admin read all news" on news for select to authenticated using (public.is_admin());
+create policy "admin insert news" on news for insert to authenticated with check (public.is_admin());
+create policy "admin update news" on news for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "admin delete news" on news for delete to authenticated using (public.is_admin());
 -- … same for pages, achievements, gallery_albums, gallery_images, documents
 ```
 

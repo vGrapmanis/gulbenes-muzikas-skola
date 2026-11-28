@@ -13,7 +13,10 @@ Target: **Cloudflare Workers** (via `@opennextjs/cloudflare`) + **Cloudflare R2*
 ### 1. Supabase
 1. Create a project in the **EU (Frankfurt)** region (GDPR).
 2. Run the migrations in `supabase/migrations/` (RLS from `docs/schemas.md`).
-3. Disable public sign-ups; create the single admin user manually.
+3. Disable public sign-ups (Authentication → Sign In / Providers → "Allow new
+   users to sign up" off); create the single admin user manually. Before running
+   `20261128000001_restrict_admin.sql`, put that user's e-mail in it — it seeds
+   `public.admins` and aborts if the table would stay empty.
 4. Copy `Project URL`, `anon` key, and `service_role` key.
 
 ### 2. Cloudflare R2
@@ -192,8 +195,21 @@ for `[Report Only] Refused to …` messages, then switch back to enforcing.
 If something stops loading after a deploy, the console shows
 `Refused to load …` with the blocked URL.
 
+## Exposure surface
+
+- `wrangler.jsonc` sets `workers_dev: false` and `preview_urls: false` for
+  production, so the Worker answers only on `gulbenesms.lv` / `www`. The
+  `preview` env keeps `workers_dev: true` (it has no domain).
+- `public/.assetsignore` stops Wrangler from uploading `.DS_Store`, `.gitkeep`
+  and source maps as public static files. Keep `public/` to files the site
+  actually references; raw brand sources live in `assets/`.
+- `/api/media/*` serves only the content prefixes the admin writes
+  (`documents/`, `program-documents/`, `news/`, `achievements/`, `gallery/`).
+
 Verify after deploy:
 ```bash
+for p in /.DS_Store /brand/.gitkeep /brand/image.png /.env /.git/HEAD; do
+  printf '%s ' "$p"; curl -s -o /dev/null -w '%{http_code}\n' "https://gulbenesms.lv$p"; done  # all 404
 curl -sI https://gulbenesms.lv/ | grep -iE 'strict|nosniff|referrer|frame|permissions|content-security|powered'
 curl -sI https://gulbenesms.lv/favicon.ico | grep -iE 'strict|nosniff|referrer|frame'
 ```

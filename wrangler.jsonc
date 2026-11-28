@@ -4,6 +4,10 @@
   // Keep in sync with opennextjs/cloudflare docs
   "compatibility_date": "2025-03-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Serve only on the custom domains below: no *.workers.dev URL and no
+  // per-version preview URLs that would bypass the domain.
+  "workers_dev": false,
+  "preview_urls": false,
   // Custom domains are declared here so every deploy keeps them attached.
   "routes": [
     { "pattern": "gulbenesms.lv", "custom_domain": true },
@@ -23,6 +27,8 @@
     "preview": {
       // Never claim the production domains from the preview Worker.
       "routes": [],
+      // The preview Worker has no domain, so it is only reachable on workers.dev.
+      "workers_dev": true,
       "r2_buckets": [
         {
           "binding": "MEDIA",

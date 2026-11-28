@@ -1,0 +1,8 @@
+# Files Wrangler must never upload as public static assets.
+# OpenNext copies public/ into .open-next/assets, so this lands next to them.
+.DS_Store
+**/.DS_Store
+.gitkeep
+**/.gitkeep
+*.map
+**/*.map

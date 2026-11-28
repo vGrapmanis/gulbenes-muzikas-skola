@@ -309,4 +309,24 @@ describe('requireAdmin enforcement', () => {
     await expect(deleteAchievementAction('id-1', null)).rejects.toThrow('REDIRECT:/admin/pieslegties');
     expect(dbOp).not.toHaveBeenCalled();
   });
+
+  it('blocks a signed-in account that is not in public.admins', async () => {
+    const dbOp = vi.fn();
+    createClient.mockReturnValue(
+      createSupabaseMock(
+        (op: SupabaseOp) => {
+          dbOp(op);
+          return { error: null };
+        },
+        { isAdmin: false }
+      )
+    );
+
+    const { deleteAchievementAction } = await import('./actions');
+
+    await expect(deleteAchievementAction('id-1', null)).rejects.toThrow(
+      'REDIRECT:/admin/pieslegties?klaida=1'
+    );
+    expect(dbOp).not.toHaveBeenCalled();
+  });
 });

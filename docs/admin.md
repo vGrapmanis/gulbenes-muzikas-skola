@@ -19,10 +19,13 @@ Latvian and should be self-explanatory.
 - Rate-limit login attempts. Never reveal whether the email or the password was
   wrong ("Nepareizs e-pasts vai parole").
 
-> Single-admin means **any authenticated user = admin** in RLS. Because public
-> sign-up is disabled and only the school's account exists, this is safe. If the
-> school later wants multiple editors or roles, introduce a `profiles` table with a
-> `role` column and tighten RLS — leave a note, don't over-build now.
+> Admin rights are **not** "any authenticated user". RLS and `requireAdmin()`
+> both call the `public.is_admin()` SQL function, which checks the caller's
+> `auth.uid()` against the `public.admins` allowlist (migration
+> `20261128000001_restrict_admin.sql`). Public sign-up must still be **disabled**
+> in Supabase Auth settings; the allowlist is defence in depth so a stray
+> account gets nothing beyond anon access. To add or replace the admin, insert
+> their `auth.users.id` into `public.admins` from the Supabase SQL editor.
 
 ## What the admin can manage
 

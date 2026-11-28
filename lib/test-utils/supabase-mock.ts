@@ -16,13 +16,15 @@ export type SupabaseOpResult = { data?: unknown; error?: unknown };
 
 const FAKE_ADMIN_USER = { id: 'test-admin', email: 'admin@test.local' };
 
-// By default, requireAdmin() sees a signed-in user so action tests can focus
-// on business logic. Pass authUser: null to exercise the unauthenticated path.
+// By default, requireAdmin() sees a signed-in admin so action tests can focus
+// on business logic. Pass authUser: null to exercise the unauthenticated path,
+// or isAdmin: false for a signed-in account that is not in public.admins.
 export function createSupabaseMock(
   handler: (op: SupabaseOp) => SupabaseOpResult,
-  options: { authUser?: typeof FAKE_ADMIN_USER | null } = {}
+  options: { authUser?: typeof FAKE_ADMIN_USER | null; isAdmin?: boolean } = {}
 ) {
   const authUser = options.authUser === undefined ? FAKE_ADMIN_USER : options.authUser;
+  const isAdmin = options.isAdmin ?? true;
   function builder(table: string) {
     const op: SupabaseOp = { type: 'select', table, filters: { eq: [], in: [] }, single: false };
 
@@ -71,7 +73,14 @@ export function createSupabaseMock(
 
   return {
     from: builder,
+    async rpc(fn: string) {
+      if (fn === 'is_admin') return { data: authUser ? isAdmin : false, error: null };
+      return { data: null, error: { message: `unknown rpc ${fn}` } };
+    },
     auth: {
+      async signOut() {
+        return { error: null };
+      },
       async getUser() {
         return authUser
           ? { data: { user: authUser }, error: null }
