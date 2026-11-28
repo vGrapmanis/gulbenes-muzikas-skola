@@ -1,0 +1,8 @@
+# Security headers for static assets served directly by the Workers ASSETS
+# binding (/_next/static/*, /favicon.ico, /brand/*). These bypass the Worker,
+# so next.config.ts headers() does not reach them. Keep in sync with it.
+/*
+  Strict-Transport-Security: max-age=15552000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN

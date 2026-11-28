@@ -166,6 +166,36 @@ curl -sI https://gulbenesms.lv/ | grep -i strict-transport
 curl --tlsv1.1 --tls-max 1.1 https://gulbenesms.lv/   # expect failure
 ```
 
+## Security headers
+
+Two places, keep them in sync:
+
+- `next.config.ts` `headers()` — every response rendered by the Worker (pages,
+  route handlers). Also sets `poweredByHeader: false`.
+- `public/_headers` — static files served directly by the `ASSETS` binding
+  (`/_next/static/*`, `/favicon.ico`, `/brand/*`), which bypass the Worker.
+
+| Header                     | Value / notes                                              |
+| -------------------------- | ---------------------------------------------------------- |
+| Strict-Transport-Security  | `max-age=15552000; includeSubDomains` (6 months, no preload) |
+| X-Content-Type-Options     | `nosniff`                                                  |
+| Referrer-Policy            | `strict-origin-when-cross-origin`                          |
+| X-Frame-Options            | `SAMEORIGIN` (plus CSP `frame-ancestors 'self'`)           |
+| Permissions-Policy         | camera, microphone, geolocation, payment, usb disabled     |
+| Content-Security-Policy    | Currently **Report-Only**. Allows self, R2 media, Supabase (https + wss), Google Maps iframe. Pages only |
+
+CSP rollout: check the browser console on home, Galerija, Kontakti (load the
+map), and admin (login + upload) for `[Report Only]` violations. When clean,
+rename the key in `next.config.ts` to `Content-Security-Policy` and redeploy.
+Adding a new third-party embed or script means adding its origin to the CSP.
+
+Verify after deploy:
+```bash
+curl -sI https://gulbenesms.lv/ | grep -iE 'strict|nosniff|referrer|frame|permissions|content-security|powered'
+curl -sI https://gulbenesms.lv/favicon.ico | grep -iE 'strict|nosniff|referrer|frame'
+```
+Then scan with https://securityheaders.com or Mozilla Observatory.
+
 ## Backups & ops
 
 - Supabase: enable scheduled backups; keep migrations in git as the schema source.
