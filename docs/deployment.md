@@ -14,9 +14,8 @@ Target: **Cloudflare Workers** (via `@opennextjs/cloudflare`) + **Cloudflare R2*
 1. Create a project in the **EU (Frankfurt)** region (GDPR).
 2. Run the migrations in `supabase/migrations/` (RLS from `docs/schemas.md`).
 3. Disable public sign-ups (Authentication → Sign In / Providers → "Allow new
-   users to sign up" off); create the single admin user manually. Before running
-   `20261128000001_restrict_admin.sql`, put that user's e-mail in it — it seeds
-   `public.admins` and aborts if the table would stay empty.
+   users to sign up" off); create the single admin user manually. RLS treats
+   every authenticated user as the admin, so sign-up must stay disabled.
 4. Copy `Project URL`, `anon` key, and `service_role` key.
 
 ### 2. Cloudflare R2
