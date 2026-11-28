@@ -53,9 +53,10 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
   },
-  // Report-Only first: violations show in the browser console without breaking
-  // anything. Switch the key to 'Content-Security-Policy' once verified.
-  { key: 'Content-Security-Policy-Report-Only', value: csp },
+  // Enforced since 2026-11-28 after a clean Report-Only check of every section.
+  // To debug a new embed, temporarily switch the key back to
+  // 'Content-Security-Policy-Report-Only'.
+  { key: 'Content-Security-Policy', value: csp },
 ];
 
 const nextConfig: NextConfig = {

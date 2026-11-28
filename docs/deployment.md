@@ -182,12 +182,15 @@ Two places, keep them in sync:
 | Referrer-Policy            | `strict-origin-when-cross-origin`                          |
 | X-Frame-Options            | `SAMEORIGIN` (plus CSP `frame-ancestors 'self'`)           |
 | Permissions-Policy         | camera, microphone, geolocation, payment, usb disabled     |
-| Content-Security-Policy    | Currently **Report-Only**. Allows self, R2 media, Supabase (https + wss), Google Maps iframe. Pages only |
+| Content-Security-Policy    | **Enforced** (since 2026-11-28). Allows self, R2 media, Supabase (https + wss), Google Maps iframe. Pages only |
 
-CSP rollout: check the browser console on home, Galerija, Kontakti (load the
-map), and admin (login + upload) for `[Report Only]` violations. When clean,
-rename the key in `next.config.ts` to `Content-Security-Policy` and redeploy.
-Adding a new third-party embed or script means adding its origin to the CSP.
+CSP changes: adding a new third-party embed or script means adding its origin
+to the CSP. To test safely, temporarily rename the key in `next.config.ts` to
+`Content-Security-Policy-Report-Only`, deploy, check the browser console on
+every section (home, Galerija, Kontakti with map loaded, admin login + upload)
+for `[Report Only] Refused to …` messages, then switch back to enforcing.
+If something stops loading after a deploy, the console shows
+`Refused to load …` with the blocked URL.
 
 Verify after deploy:
 ```bash
