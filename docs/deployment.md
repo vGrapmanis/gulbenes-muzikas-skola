@@ -142,6 +142,30 @@ Plan with whoever controls `gulbenesms.lv` DNS:
    to preserve SEO.
 8. Keep a rollback path (old site reachable) until the new site is confirmed stable.
 
+## HTTPS / TLS settings
+
+The edge certificate is issued and auto-renewed by Cloudflare (Google Trust
+Services) for `gulbenesms.lv` + `www`. Nothing to renew manually.
+
+Set once in the Cloudflare dashboard → SSL/TLS → Edge Certificates:
+
+| Setting              | Value                                              |
+| -------------------- | -------------------------------------------------- |
+| Always Use HTTPS     | On (redirects `http://` → `https://`)              |
+| Minimum TLS Version  | 1.2                                                |
+| TLS 1.3              | On                                                 |
+| HSTS                 | Sent by the app (`next.config.ts`), 6 months, includeSubDomains, no preload |
+
+Optional DNS hardening: CAA records limiting issuance to Cloudflare's CAs
+(`pki.goog`, `letsencrypt.org`, `ssl.com`, `digicert.com`).
+
+Verify:
+```bash
+curl -sI http://gulbenesms.lv/            # expect 301 → https
+curl -sI https://gulbenesms.lv/ | grep -i strict-transport
+curl --tlsv1.1 --tls-max 1.1 https://gulbenesms.lv/   # expect failure
+```
+
 ## Backups & ops
 
 - Supabase: enable scheduled backups; keep migrations in git as the schema source.
