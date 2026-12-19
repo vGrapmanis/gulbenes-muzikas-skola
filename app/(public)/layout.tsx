@@ -4,7 +4,8 @@ import CookieBanner from '@/components/CookieBanner';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    // Full-height column: keeps the footer at the bottom of the screen on short pages
+    <div className="flex min-h-screen flex-col supports-[min-height:100dvh]:min-h-dvh">
       {/* Skip-to-content — WCAG 2.4.1 */}
       <a
         href="#main-content"
@@ -13,11 +14,11 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         Pāriet uz galveno saturu
       </a>
       <Header />
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {children}
       </main>
       <Footer />
       <CookieBanner />
-    </>
+    </div>
   );
 }
